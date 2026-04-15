@@ -1,66 +1,56 @@
-import java.time.LocalDateTime;
-
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 public class AppTest {
 
     @Test
-    public void testNoConflict() {
-        App app = new App();
-
-        Meeting m1 = new Meeting("M1",
-                LocalDateTime.of(2026, 4, 8, 10, 0),
-                LocalDateTime.of(2026, 4, 8, 11, 0));
-
-        Meeting m2 = new Meeting("M2",
-                LocalDateTime.of(2026, 4, 8, 11, 0),
-                LocalDateTime.of(2026, 4, 8, 12, 0));
-
-        assertTrue(app.scheduleMeeting(m1));
-        assertTrue(app.scheduleMeeting(m2));
+    void testDeposit() {
+        App wallet = new App(100);
+        wallet.deposit(50);
+        assertEquals(150, wallet.getBalance());
     }
 
     @Test
-    public void testConflict() {
-        App app = new App();
-
-        Meeting m1 = new Meeting("M1",
-                LocalDateTime.of(2026, 4, 8, 10, 0),
-                LocalDateTime.of(2026, 4, 8, 11, 0));
-
-        Meeting m2 = new Meeting("M2",
-                LocalDateTime.of(2026, 4, 8, 10, 30),
-                LocalDateTime.of(2026, 4, 8, 11, 30));
-
-        app.scheduleMeeting(m1);
-        assertFalse(app.scheduleMeeting(m2));
+    void testWithdraw() {
+        App wallet = new App(100);
+        wallet.withdraw(40);
+        assertEquals(60, wallet.getBalance());
     }
 
     @Test
-    public void testInvalidTime() {
+    void testWithdrawInsufficientBalance() {
+        App wallet = new App(100);
+        Exception exception = assertThrows(IllegalArgumentException.class, () -> {
+            wallet.withdraw(200);
+        });
+        assertEquals("Insufficient balance", exception.getMessage());
+    }
+
+    @Test
+    void testTransfer() {
+        App sender = new App(200);
+        App receiver = new App(100);
+
+        sender.transfer(receiver, 50);
+
+        assertEquals(150, sender.getBalance());
+        assertEquals(150, receiver.getBalance());
+    }
+
+    @Test
+    void testNegativeDeposit() {
+        App wallet = new App(100);
         assertThrows(IllegalArgumentException.class, () -> {
-            new Meeting("Invalid",
-                    LocalDateTime.of(2026, 4, 8, 12, 0),
-                    LocalDateTime.of(2026, 4, 8, 11, 0));
+            wallet.deposit(-10);
         });
     }
 
     @Test
-    public void testExactOverlap() {
-        App app = new App();
-
-        Meeting m1 = new Meeting("M1",
-                LocalDateTime.of(2026, 4, 8, 10, 0),
-                LocalDateTime.of(2026, 4, 8, 11, 0));
-
-        Meeting m2 = new Meeting("M2",
-                LocalDateTime.of(2026, 4, 8, 10, 0),
-                LocalDateTime.of(2026, 4, 8, 11, 0));
-
-        app.scheduleMeeting(m1);
-        assertFalse(app.scheduleMeeting(m2));
+    void testNegativeWithdrawal() {
+        App wallet = new App(100);
+        assertThrows(IllegalArgumentException.class, () -> {
+            wallet.withdraw(-20);
+        });
     }
 }
